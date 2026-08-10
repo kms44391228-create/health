@@ -97,6 +97,27 @@ export default function App() {
     }
   };
 
+  // Log recommended exercise burned calories to today's log
+  const handleLogExercise = (exerciseName: string, calories: number) => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const existingLog = dailyLogs.find((l) => l.date === todayStr) || {
+      date: todayStr,
+      waterIntakeMl: 0,
+      meals: [],
+      exerciseCaloriesBurned: 0,
+    };
+
+    const updatedLog: DailyLog = {
+      ...existingLog,
+      exerciseCaloriesBurned: existingLog.exerciseCaloriesBurned + calories,
+      notes: existingLog.notes
+        ? `${existingLog.notes} / ${exerciseName} (${calories}kcal)`
+        : `${exerciseName} (${calories}kcal) 완료!`,
+    };
+
+    handleUpdateLog(updatedLog);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white">
       {/* Header & Sticky Navigation */}
@@ -127,6 +148,7 @@ export default function App() {
             profile={profile}
             onChangeProfile={setProfile}
             metrics={metrics}
+            onLogExercise={handleLogExercise}
           />
         )}
 

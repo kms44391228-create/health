@@ -1,4 +1,75 @@
-import { UserProfile, BodyMetricsCalculated, TrajectoryPoint, DailyLog } from '../types';
+import { UserProfile, BodyMetricsCalculated, TrajectoryPoint, DailyLog, RecommendedExercise } from '../types';
+
+/**
+ * Generates tailored PT recommended exercises with exact calorie burn calculations
+ */
+export function getRecommendedExercisesForUser(weightKg: number, targetDeficit: number): RecommendedExercise[] {
+  // Calorie burn multiplier based on body weight
+  const weightFactor = Math.max(0.8, weightKg / 70);
+
+  return [
+    {
+      id: 'ex_1',
+      name: '🔥 인터벌 러닝 & 야외 런',
+      durationMinutes: 30,
+      caloriesBurned: Math.round(270 * weightFactor),
+      category: 'cardio',
+      intensity: '상',
+      description: '2분 빠른 달리기 + 1분 가벼운 걸음 반복으로 심박수 80% 이상 유지',
+      trainerTip: '체지방 연소 효율이 가장 높은 PT 전담 유산소 루틴입니다.',
+    },
+    {
+      id: 'ex_2',
+      name: '🏋️ 하체 대근육 스쿼트 & 데드리프트',
+      durationMinutes: 40,
+      caloriesBurned: Math.round(240 * weightFactor),
+      category: 'strength',
+      intensity: '상',
+      description: '스쿼트 4세트 + 룸메니안 데드리프트 4세트 + 런지 3세트',
+      trainerTip: '하체 대근육을 자극하여 감량 기간 중 기초대사량 감소를 예방합니다.',
+    },
+    {
+      id: 'ex_3',
+      name: '🧗 천국의 계단 (스텝밀)',
+      durationMinutes: 20,
+      caloriesBurned: Math.round(210 * weightFactor),
+      category: 'hiit',
+      intensity: '상',
+      description: '속도 6~8유지, 코어 힘을 주고 둔근(엉덩이)으로 계단 누르기',
+      trainerTip: '20분만 타도 강력한 땀과 체지방 분해 효과를 발휘하는 아이템입니다.',
+    },
+    {
+      id: 'ex_4',
+      name: '💪 상체 & 코어 밸런스 루틴',
+      durationMinutes: 30,
+      caloriesBurned: Math.round(180 * weightFactor),
+      category: 'strength',
+      intensity: '중',
+      description: '랫풀다운 4세트 + 푸시업 3세트 + 플랭크 1분 x 3회',
+      trainerTip: '매끈한 쇄골 line과 당당한 숄더 라인을 만들어 주는 라인 정돈 루틴.',
+    },
+    {
+      id: 'ex_5',
+      name: '🚴 실내 사이클 고강도 타바타',
+      durationMinutes: 30,
+      caloriesBurned: Math.round(230 * weightFactor),
+      category: 'hiit',
+      intensity: '중',
+      description: '20초 폭풍 페달링 + 10초 휴식 8세트 반복 (총 3라운드)',
+      trainerTip: '무릎 관절 부담 없이 공복이나 저녁에 수행하기 좋은 카드리오입니다.',
+    },
+    {
+      id: 'ex_6',
+      name: '🚶 인터벌 파워 워킹 (경사도 걷기)',
+      durationMinutes: 45,
+      caloriesBurned: Math.round(200 * weightFactor),
+      category: 'cardio',
+      intensity: '하',
+      description: '트레드밀 경사도 5~8%, 속도 5.5km/h 지속 파워 워킹',
+      trainerTip: '근손실 없이 유산소 지방 연소를 도모하는 안정적인 루틴입니다.',
+    },
+  ];
+}
 
 /**
  * Calculates BMR using Mifflin-St Jeor equation
@@ -58,19 +129,56 @@ export function calculateBodyMetrics(profile: UserProfile): BodyMetricsCalculate
   const tdee = calculateTDEE(bmr, profile.activityLevel);
   const { bmi, status: bmiStatus, color: bmiColor } = calculateBMI(profile.currentWeightKg, profile.heightCm);
 
-  // Target calorie calculations based on pace or custom calorie target
-  let targetDailyCalories: number;
-  let dailyCalorieDeficit: number;
+  // Weight loss goal calculation
+  const weightToLoseKg = Math.max(0, profile.currentWeightKg - profile.targetWeightKg);
+  const totalCalorieDeficitNeeded = weightToLoseKg * 7700;
 
-  if (profile.customTargetCalories && profile.customTargetCalories > 500) {
-    targetDailyCalories = profile.customTargetCalories;
-    dailyCalorieDeficit = Math.max(0, tdee - targetDailyCalories);
-  } else {
-    // 1kg fat = 7700 kcal
-    // weekly deficit needed for targetPaceKgPerWeek = profile.targetPaceKgPerWeek * 7700
-    // daily deficit needed = (profile.targetPaceKgPerWeek * 7700) / 7
-    dailyCalorieDeficit = Math.round((profile.targetPaceKgPerWeek * 7700) / 7);
-    targetDailyCalories = Math.max(800, tdee - dailyCalorieDeficit);
+  // Target calorie calculations variables
+  let targetDailyCalories = 0;
+  let dailyCalorieDeficit = 0;
+
+  // Check if user set a specific Target Goal Date (목표 도달 희망 일자)
+  let daysRemaining: number | undefined = undefined;
+  let requiredDailyDeficit: number | undefined = undefined;
+  let isTargetDateSet = false;
+  let targetDateWarning: string | undefined = undefined;
+
+  if (profile.targetGoalDate) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const goalDate = new Date(profile.targetGoalDate);
+    goalDate.setHours(0, 0, 0, 0);
+
+    const diffTime = goalDate.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays > 0 && weightToLoseKg > 0) {
+      isTargetDateSet = true;
+      daysRemaining = diffDays;
+      requiredDailyDeficit = Math.round(totalCalorieDeficitNeeded / daysRemaining);
+
+      // Override daily calorie deficit & intake according to user's Target Goal Date
+      dailyCalorieDeficit = requiredDailyDeficit;
+      targetDailyCalories = Math.max(800, tdee - dailyCalorieDeficit);
+
+      if (requiredDailyDeficit > 1100) {
+        targetDateWarning = `⚠️ D-${daysRemaining}일 내 ${weightToLoseKg}kg 감량을 위해서는 하루 ${requiredDailyDeficit.toLocaleString()}kcal 칼로리 적자가 필요합니다. 극단적 단식보다 매일 300~500kcal 고강도 유산소/근력 운동 병행을 권장합니다!`;
+      } else if (targetDailyCalories < bmr) {
+        targetDateWarning = `💡 목표 일자가 매우 촉박하여 섭취 칼로리가 기초대사량(${bmr.toLocaleString()}kcal)보다 낮아질 위험이 있습니다. 건강을 위해 섭취는 최소 ${bmr.toLocaleString()}kcal로 유지하고 운동으로 부족분을 소모하세요!`;
+      }
+    }
+  }
+
+  // Target calorie calculations based on pace or custom calorie target (if not set by targetGoalDate)
+  if (!isTargetDateSet) {
+    if (profile.customTargetCalories && profile.customTargetCalories > 500) {
+      targetDailyCalories = profile.customTargetCalories;
+      dailyCalorieDeficit = Math.max(0, tdee - targetDailyCalories);
+    } else {
+      // 1kg fat = 7700 kcal
+      dailyCalorieDeficit = Math.round((profile.targetPaceKgPerWeek * 7700) / 7);
+      targetDailyCalories = Math.max(800, tdee - dailyCalorieDeficit);
+    }
   }
 
   // Calculate Macros
@@ -79,12 +187,8 @@ export function calculateBodyMetrics(profile: UserProfile): BodyMetricsCalculate
   const targetProteinGrams = Math.round((targetDailyCalories * (profile.macroRatio.protein / 100)) / 4);
   const targetFatGrams = Math.round((targetDailyCalories * (profile.macroRatio.fat / 100)) / 9);
 
-  // Weight loss goal calculation
-  const weightToLoseKg = Math.max(0, profile.currentWeightKg - profile.targetWeightKg);
-  const totalCalorieDeficitNeeded = weightToLoseKg * 7700;
-
-  let projectedDays = 0;
-  if (dailyCalorieDeficit > 0 && weightToLoseKg > 0) {
+  let projectedDays = daysRemaining ?? 0;
+  if (!isTargetDateSet && dailyCalorieDeficit > 0 && weightToLoseKg > 0) {
     projectedDays = Math.ceil(totalCalorieDeficitNeeded / dailyCalorieDeficit);
   }
 
@@ -92,9 +196,18 @@ export function calculateBodyMetrics(profile: UserProfile): BodyMetricsCalculate
   const weeklyWeightLossKg = Number(((dailyCalorieDeficit * 7) / 7700).toFixed(2));
 
   // Projected target date string formatted in Korean
-  const targetDate = new Date();
-  targetDate.setDate(targetDate.getDate() + projectedDays);
-  const projectedTargetDate = `${targetDate.getFullYear()}년 ${targetDate.getMonth() + 1}월 ${targetDate.getDate()}일`;
+  let projectedTargetDate = profile.targetGoalDate || '';
+  if (!projectedTargetDate || !isTargetDateSet) {
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + projectedDays);
+    projectedTargetDate = `${targetDate.getFullYear()}년 ${targetDate.getMonth() + 1}월 ${targetDate.getDate()}일`;
+  } else {
+    const gDate = new Date(profile.targetGoalDate);
+    projectedTargetDate = `${gDate.getFullYear()}년 ${gDate.getMonth() + 1}월 ${gDate.getDate()}일`;
+  }
+
+  // Generate customized PT recommended exercises with exact calorie burn numbers
+  const recommendedExercises = getRecommendedExercisesForUser(profile.currentWeightKg, dailyCalorieDeficit);
 
   return {
     bmi,
@@ -111,6 +224,12 @@ export function calculateBodyMetrics(profile: UserProfile): BodyMetricsCalculate
     projectedWeeks,
     projectedTargetDate,
     weeklyWeightLossKg,
+    targetGoalDate: profile.targetGoalDate,
+    daysRemaining,
+    requiredDailyDeficit,
+    isTargetDateSet,
+    targetDateWarning,
+    recommendedExercises,
   };
 }
 

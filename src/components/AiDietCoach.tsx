@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { UserProfile, BodyMetricsCalculated, DailyLog, MealItem } from '../types';
 import { incrementStoredAiScansCount } from '../utils/localStorageStore';
-import { Sparkles, Bot, Camera, Send, Plus, Check, Loader2, AlertCircle } from 'lucide-react';
+import { Sparkles, Dumbbell, Camera, Send, Plus, Check, Loader2, AlertCircle, Award, Flame, Zap } from 'lucide-react';
 
 interface AiDietCoachProps {
   profile: UserProfile;
@@ -19,11 +19,11 @@ export const AiDietCoach: React.FC<AiDietCoachProps> = ({ profile, metrics, dail
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [isAddedSuccess, setIsAddedSuccess] = useState(false);
 
-  // Chat Coach state
+  // Chat Coach state (PT Trainer Leo)
   const [chatMessages, setChatMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
     {
       role: 'assistant',
-      text: `안녕하세요! 다이어터 수석 코치 핏메이트입니다 🥗\n현재 ${profile.currentWeightKg}kg에서 ${profile.targetWeightKg}kg까지 (-${(profile.currentWeightKg - profile.targetWeightKg).toFixed(1)}kg) 감량을 목표로 하시는군요!\n\n오늘 식단 조절, 정체기 극복, 특정 음식의 칼로리가 궁금하시다면 편하게 질문해보세요!`,
+      text: `안녕하세요 회원님! 핏메이트 전담 PT 레오 트레이너입니다 😊\n\n현재 ${profile.currentWeightKg}kg에서 목표 ${profile.targetWeightKg}kg까지 (-${(profile.currentWeightKg - profile.targetWeightKg).toFixed(1)}kg) 성공적인 다이어트를 위해 1:1 밀착 코치로 함께할게요!\n\n오늘 드신 식단 체크, 운동 루틴, 혹은 '오늘 뭐 먹지?' 같은 사소한 질문도 좋으니 언제든 편하게 말 걸어주세요! 힘차게 시작해볼까요? 💪`,
     },
   ]);
   const [userChatInput, setUserChatInput] = useState('');
@@ -131,7 +131,7 @@ export const AiDietCoach: React.FC<AiDietCoachProps> = ({ profile, metrics, dail
     setIsAddedSuccess(true);
   };
 
-  // Local Client-side AI Diet Coach Chat Engine (No backend fetch required)
+  // Local Client-side AI PT Trainer Chat Engine (Natural human conversational tone)
   const handleSendChatMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userChatInput.trim() || isChatSending) return;
@@ -145,21 +145,80 @@ export const AiDietCoach: React.FC<AiDietCoachProps> = ({ profile, metrics, dail
       let reply = '';
       const text = userMsg.toLowerCase();
 
-      if (text.includes('정체기') || text.includes('살이 안 빠져')) {
-        reply = `💡 **정체기 극복 코칭**\n현재 기초대사량(${metrics.bmr} kcal) 및 권장 칼로리(${metrics.recommendedCalories} kcal) 기준 식단을 유지 중이신가요?\n\n1. 염분 섭취(수분 정체)를 점검해보세요.\n2. 일주일 동안 유산소 운동 보폭을 10~15분 늘려 고강도 인터벌을 적용해보세요.\n3. 단백질 비중을 높여 신진대사를 촉진시키는 것이 효과적입니다!`;
-      } else if (text.includes('단백질') || text.includes('닭가슴살')) {
-        reply = `🍗 **단백질 권장 가이드**\n현재 체중(${profile.currentWeightKg}kg) 기준 하루 적정 단백질 목표는 약 **${metrics.recommendedProteinGrams}g**입니다.\n\n닭가슴살 100g당 약 23~25g의 단백질이 포함되어 있으므로 하루 3끼에 나누어 끼니당 20~30g씩 섭취하는 것이 근손실 방지에 최적입니다!`;
-      } else if (text.includes('간식') || text.includes('야식')) {
-        reply = `🥗 **다이어트 간식 추천**\n허기진 상황이라면 혈당 스파이크를 방지하는 간식을 선택해보세요!\n\n- 삶은 계란 1~2개 (약 140kcal, 단백질 12g)\n- 구운 아몬드 10알 (약 70kcal)\n- 방울토마토 15알 (약 30kcal)\n- 무설탕 아몬드 밀크 또는 아메리카노`;
-      } else if (text.includes('운동') || text.includes('소모')) {
-        reply = `🏃 **유산소 & 근력 가이드**\n목표 감량 속도(주당 -${profile.targetWeeksRate}kg)를 달성하기 위해 하루 약 ${metrics.dailyCalorieDeficit} kcal의 칼로리 적자가 필요합니다.\n\n근력 운동 30분 + 인터벌 유산소 30분을 병행하시면 기초대사량을 지키면서 체지방 위주로 효율적인 감량이 가능합니다!`;
+      // Greetings / Small talk
+      if (
+        text.includes('안녕') ||
+        text.includes('하이') ||
+        text.includes('반갑') ||
+        text.includes('hi') ||
+        text.includes('hello') ||
+        text.includes('좋은 아침') ||
+        text.includes('좋은 저녁')
+      ) {
+        reply = `안녕하세요 회원님! 😊 반가워요! 오늘 하루도 건강하게 잘 보내고 계신가요?\n\n오늘 드신 식단이 괜찮은지 궁금하시거나 운동 관련 질문, 혹은 다이어트하다 답답한 점이 있으시면 언제든 편하게 물어보세요! 레오 트레이너가 늘 회원님 편입니다! 👍`;
+      } else if (
+        text.includes('수고') ||
+        text.includes('감사') ||
+        text.includes('고마') ||
+        text.includes('좋아') ||
+        text.includes('멋져') ||
+        text.includes('파이팅') ||
+        text.includes('화이팅') ||
+        text.includes('응') ||
+        text.includes('네')
+      ) {
+        reply = `별말씀을요 회원님! 👍 회원님이 매일 조금씩 노력하시는 모습이 정말 멋집니다. 궁금하거나 힘든 점 생기면 언제든 또 편하게 메시지 남겨주세요! 파이팅! 🔥`;
+      } else if (
+        text.includes('식단') ||
+        text.includes('뭐 먹지') ||
+        text.includes('뭐먹지') ||
+        text.includes('점심') ||
+        text.includes('저녁') ||
+        text.includes('아침') ||
+        text.includes('메뉴')
+      ) {
+        reply = `오늘 메뉴 고민 중이시군요! 😋 회원님의 하루 목표 섭취 칼로리(**${metrics.targetDailyCalories.toLocaleString()} kcal**)와 탄/단/지 밸런스를 고려해서 추천해드릴게요!\n\n- **외식/클린식 추천**: 서브웨이 로티세리/수비드 닭가슴살 샌드위치, 포케 샐러드(연어/닭가슴살), 또는 소고기 샤브샤브!\n- **일반식 다이어트 가이드**: 밥량을 평소의 2/3로 줄이시고 양질의 단백질(계란/두부/고기)과 신선한 채소를 풍부하게 챙겨보세요.\n\n혹시 생각 중이신 메뉴가 있으시면 말씀해주세요, 제가 다이어트 적합도를 바로 봐드릴게요!`;
+      } else if (
+        text.includes('정체기') ||
+        text.includes('살이 안 빠져') ||
+        text.includes('안빠져') ||
+        text.includes('정체') ||
+        text.includes('몸무게 안')
+      ) {
+        reply = `아 회원님, 체중계 숫자가 안 움직여서 마음 고생 많으셨죠! 😭\n\n하지만 너무 낙담하지 마세요. 정체기는 몸이 바뀐 체중에 적응하려는 지극히 자연스러운 현상이에요. 지금 시점에서 분위기를 반전시킬 레오 트레이너의 3가지 팁을 드립니다!\n\n1. **수분 보충 2.5L**: 물을 충분히 마셔야 체지방 대사가 촉진됩니다.\n2. **유산소에 변화 주기**: 늘 하던 강도 대신 1분 뛰고 2분 걷는 인터벌 러닝 25분 적용하기!\n3. **목표 적자 사수**: 하루 -${metrics.dailyCalorieDeficit}kcal 적자는 지키되, 섭취 칼로리는 꼭 기초대사량(${metrics.bmr}kcal) 이상으로 드셔야 대사가 떨어지지 않아요!\n\n이대로 일주일만 다시 달리면 막혔던 체중계가 쑥 내려갈 거예요! 힘냅시다! 💪`;
+      } else if (
+        text.includes('단백질') ||
+        text.includes('닭가슴살') ||
+        text.includes('계란') ||
+        text.includes('프로틴') ||
+        text.includes('달걀')
+      ) {
+        reply = `단백질 섭취 아주 잘 챙기고 계시네요! 👏\n\n회원님 체중(${profile.currentWeightKg}kg) 기준으로는 하루 **${metrics.targetProteinGrams}g**의 단백질을 채워주시는 것이 근손실을 막고 요요를 예방하는 핵심입니다.\n\n- 계란 2개 (약 12g)\n- 닭가슴살 1팩 (약 23g)\n- 두부 반 모 or 소고기/돼지안심 100g (약 20g)\n- 프로틴 쉐이크 1잔 (약 20g)\n\n하루 3~4번으로 나누어 편하신 조합으로 챙겨드시면 아주 좋습니다. 오늘 단백질은 얼마나 챙기셨나요?`;
+      } else if (
+        text.includes('간식') ||
+        text.includes('야식') ||
+        text.includes('배고파') ||
+        text.includes('배고픔') ||
+        text.includes('출출') ||
+        text.includes('당겨')
+      ) {
+        reply = `출출하고 야식이 당기는 시간이군요! 그 마음 정말 이해합니다 😅\n\n하지만 밤늦게 고탄수화물 야식을 드시면 내일 붓기와 체지방으로 축적되기 쉬워요. 허기진 상황이라면 혈당 스파이크가 적은 착한 간식으로 달래보세요!\n\n- 방울토마토 10~15알 (약 30kcal)\n- 삶은 계란 흰자 2개 (약 34kcal, 단백질 충전!)\n- 구운 아몬드 8~10알 (약 50kcal)\n- 시원한 얼음물이나 탄산수 한 컵\n\n이거 드시고 오늘 밤 잘 참아내시면 내일 아침 체중계 보는 기분이 훨씬 좋아지실 거예요! 참으실 수 있죠? 🔥`;
+      } else if (
+        text.includes('운동') ||
+        text.includes('루틴') ||
+        text.includes('추천') ||
+        text.includes('유산소') ||
+        text.includes('근력') ||
+        text.includes('헬스')
+      ) {
+        reply = `오늘도 득근할 준비 되셨나요! 🏋️‍♂️ 회원님의 하루 목표 칼로리 적자(-${metrics.dailyCalorieDeficit}kcal) 달성을 위한 맞춤 추천 루틴입니다!\n\n1. **맨몸 스쿼트 20회 x 4세트** (하체 대근육을 자극해 기초대사량 UP)\n2. **푸쉬업 또는 랫풀다운 15회 x 3세트** (상체 라인 정돈)\n3. **고강도 인터벌 러닝 30분** (체지방 연소 극대화)\n\n운동 후 30분 이내에 단백질 챙겨 드시는 거 잊지 마시고, 다치지 않게 안전하게 수행하세요! 화이팅!`;
       } else {
-        reply = `✨ **핏메이트 1:1 맞춤 피드백**\n"${userMsg}"에 대한 답변입니다.\n\n회원님의 하루 목표 권장 섭취 열량은 **${metrics.recommendedCalories} kcal**입니다. (기초대사량: ${metrics.bmr} kcal)\n매일 규칙적인 탄/단/지 비율(5:3:2) 섭취와 수분 2.0L 이상 보충을 통해 건강한 다이어트를 지속해보세요! 추가 궁금한 점이 있으시면 언제든 물어보세요!`;
+        reply = `회원님 말씀 잘 들었습니다! 😊\n\n현재 회원님은 목표 체중 달성을 위해 하루 **${metrics.targetDailyCalories.toLocaleString()} kcal** (활동대사량 ${metrics.tdee.toLocaleString()} kcal) 섭취와 일일 **-${metrics.dailyCalorieDeficit} kcal** 적자를 목표로 건강하게 관리 중이세요.\n\n다이어트 식단 검사, 칼로리 계산, 운동 루틴 조합 등 궁금하신 점이 있다면 언제든 편하게 물어보세요! 레오 트레이너가 언제나 응원합니다! 👍`;
       }
 
       setChatMessages((prev) => [...prev, { role: 'assistant', text: reply }]);
       setIsChatSending(false);
-    }, 500);
+    }, 400);
   };
 
   return (
@@ -297,21 +356,50 @@ export const AiDietCoach: React.FC<AiDietCoachProps> = ({ profile, metrics, dail
         )}
       </div>
 
-      {/* AI Dieter Chat Coach */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between h-[520px]">
-        <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <Bot className="w-4 h-4" />
+      {/* AI PT Trainer Chat Coach */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between h-[560px]">
+        <div>
+          <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shadow-xs shrink-0">
+                <Dumbbell className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <span>1:1 전담 PT 레오 트레이너</span>
+                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+                    PT 트레이너
+                  </span>
+                </h3>
+                <p className="text-[11px] text-slate-500">실시간 맞춤 식단 및 불꽃 운동 코칭</p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">1:1 AI 다이어트 코치 핏메이트</h3>
-              <p className="text-[11px] text-slate-400">신체 데이터 기반 맞춤형 자문</p>
-            </div>
+            <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>실시간 피드백 중</span>
+            </span>
           </div>
-          <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
-            온라인
-          </span>
+
+          {/* Quick Prompt Chips */}
+          <div className="flex items-center gap-1.5 overflow-x-auto py-2 border-b border-slate-100 text-[11px]">
+            {[
+              '👋 안녕하세요 레오 트레이너님!',
+              '🥗 오늘 점심 식단 뭐 먹을까요?',
+              '🔥 정체기 어떻게 탈출하나요?',
+              '🍗 하루 단백질 몇g 먹어야 해요?',
+              '🏋️‍♂️ 오늘의 PT 추천 루틴',
+              '🍿 배고플 때 먹기 좋은 간식',
+            ].map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => setUserChatInput(chip.replace(/^[^\s]+\s*/, ''))}
+                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 text-slate-600 shrink-0 font-medium transition-all cursor-pointer"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Chat Thread */}
@@ -337,7 +425,7 @@ export const AiDietCoach: React.FC<AiDietCoachProps> = ({ profile, metrics, dail
             <div className="flex justify-start">
               <div className="bg-slate-100 text-slate-500 rounded-2xl px-3.5 py-2.5 text-xs flex items-center gap-2">
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
-                <span>핏메이트 코치가 답변을 작성 중입니다...</span>
+                <span>레오 트레이너가 피드백을 작성 중입니다...</span>
               </div>
             </div>
           )}
@@ -347,7 +435,7 @@ export const AiDietCoach: React.FC<AiDietCoachProps> = ({ profile, metrics, dail
         <form onSubmit={handleSendChatMessage} className="flex gap-2 pt-2 border-t border-slate-100">
           <input
             type="text"
-            placeholder="예: 다이어트 정체기 탈출법이나 단백질 채우는 팁 알려줘"
+            placeholder="PT 트레이너에게 물어보세요 (예: 정체기 탈출법, 단백질 섭취법...)"
             value={userChatInput}
             onChange={(e) => setUserChatInput(e.target.value)}
             className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -358,7 +446,7 @@ export const AiDietCoach: React.FC<AiDietCoachProps> = ({ profile, metrics, dail
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
-            <span>전송</span>
+            <span>질문</span>
           </button>
         </form>
       </div>

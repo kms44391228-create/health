@@ -11,6 +11,7 @@ export interface UserProfile {
   activityLevel: ActivityLevel;
   bodyFatPercent?: number;
   targetPaceKgPerWeek: number; // e.g. 0.5 kg/week
+  targetGoalDate?: string; // YYYY-MM-DD target goal date
   customTargetCalories?: number;
   userPhotoUrl?: string; // Base64 or image URL for personal photo
   macroRatio: {
@@ -32,6 +33,17 @@ export interface WeightLossMilestone {
   simulatedImagePrompt: string;
 }
 
+export interface RecommendedExercise {
+  id: string;
+  name: string;
+  durationMinutes: number;
+  caloriesBurned: number;
+  category: 'cardio' | 'strength' | 'hiit' | 'flexibility';
+  intensity: '상' | '중' | '하';
+  description: string;
+  trainerTip: string;
+}
+
 export interface BodyMetricsCalculated {
   bmi: number;
   bmiStatus: '저체중' | '정상' | '과체중' | '비만' | '고도비만';
@@ -47,6 +59,13 @@ export interface BodyMetricsCalculated {
   projectedWeeks: number;
   projectedTargetDate: string;
   weeklyWeightLossKg: number;
+  // Goal Date Specific Calculation Fields
+  targetGoalDate?: string;
+  daysRemaining?: number;
+  requiredDailyDeficit?: number;
+  isTargetDateSet?: boolean;
+  targetDateWarning?: string;
+  recommendedExercises: RecommendedExercise[];
 }
 
 export interface TrajectoryPoint {

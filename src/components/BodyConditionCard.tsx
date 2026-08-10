@@ -1,19 +1,30 @@
-import React from 'react';
-import { UserProfile, BodyMetricsCalculated, Gender, ActivityLevel } from '../types';
-import { Scale, Zap, Flame, Target, Info, Check, Sparkles, Camera, Upload, Trash2, User } from 'lucide-react';
+import React, { useState } from 'react';
+import { UserProfile, BodyMetricsCalculated, Gender, ActivityLevel, RecommendedExercise } from '../types';
+import { Scale, Zap, Flame, Target, Info, Check, Sparkles, Camera, Upload, Trash2, User, Calendar, Dumbbell, Activity, PlusCircle, AlertTriangle } from 'lucide-react';
 
 interface BodyConditionCardProps {
   profile: UserProfile;
   onChangeProfile: (updated: UserProfile) => void;
   metrics: BodyMetricsCalculated;
+  onLogExercise?: (exerciseName: string, calories: number) => void;
 }
 
-export const BodyConditionCard: React.FC<BodyConditionCardProps> = ({ profile, onChangeProfile, metrics }) => {
+export const BodyConditionCard: React.FC<BodyConditionCardProps> = ({ profile, onChangeProfile, metrics, onLogExercise }) => {
+  const [loggedNotice, setLoggedNotice] = useState<string | null>(null);
+
   const handleInputChange = (field: keyof UserProfile, value: any) => {
     onChangeProfile({
       ...profile,
       [field]: value,
     });
+  };
+
+  const handleLogExerciseClick = (ex: RecommendedExercise) => {
+    if (onLogExercise) {
+      onLogExercise(ex.name, ex.caloriesBurned);
+      setLoggedNotice(`✅ '${ex.name}' (${ex.caloriesBurned}kcal) 운동이 오늘 식단/운동 일지에 기록되었습니다!`);
+      setTimeout(() => setLoggedNotice(null), 3500);
+    }
   };
 
   const activityOptions: { value: ActivityLevel; label: string; desc: string; factor: string }[] = [
@@ -320,8 +331,46 @@ export const BodyConditionCard: React.FC<BodyConditionCardProps> = ({ profile, o
                 <span className="absolute right-3.5 top-2.5 text-xs text-slate-400 font-medium">%</span>
               </div>
             </div>
+
+            {/* Target Goal Date Field (목표 도달 희망 일자) */}
+            <div>
+              <label className="block text-xs font-bold text-emerald-800 mb-1 flex items-center justify-between">
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>원하는 목표 도달 일자 (D-Day)</span>
+                </span>
+                {metrics.isTargetDateSet && metrics.daysRemaining && (
+                  <span className="bg-emerald-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full shadow-xs">
+                    D-{metrics.daysRemaining}일
+                  </span>
+                )}
+              </label>
+              <input
+                type="date"
+                id="input-target-date"
+                value={profile.targetGoalDate || ''}
+                min={new Date().toISOString().split('T')[0]}
+                onChange={(e) => handleInputChange('targetGoalDate', e.target.value ? e.target.value : undefined)}
+                className="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-slate-800 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+              />
+              <p className="text-[11px] text-slate-500 mt-1">
+                {metrics.isTargetDateSet
+                  ? `지정한 날짜까지 하루 ${metrics.requiredDailyDeficit?.toLocaleString()}kcal 적자 필요 (일일 섭취 ${metrics.targetDailyCalories.toLocaleString()}kcal)`
+                  : '원하는 도달 일자를 입력하면 필요 칼로리와 운동량이 자동 계산됩니다.'}
+              </p>
+            </div>
           </div>
         </div>
+
+        {/* Target Date Warning Alert if applicable */}
+        {metrics.targetDateWarning && (
+          <div className="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold">PT 트레이너 긴급 칼로리 가이드:</span> {metrics.targetDateWarning}
+            </div>
+          </div>
+        )}
 
         {/* Activity Level Selection */}
         <div className="mt-6 pt-6 border-t border-slate-100">
@@ -438,6 +487,77 @@ export const BodyConditionCard: React.FC<BodyConditionCardProps> = ({ profile, o
               );
             })}
           </div>
+        </div>
+      </div>
+
+      {/* PT Recommended Exercises & Calorie Burn Section */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-2">
+            <Dumbbell className="w-5 h-5 text-emerald-600" />
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                🔥 PT 전담 트레이너 추천 운동 & 소모 칼로리 (체중 {profile.currentWeightKg}kg 맞춤)
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                하루 목표 적자 칼로리(-{metrics.dailyCalorieDeficit}kcal) 달성을 위한 맞춤 루틴입니다.
+              </p>
+            </div>
+          </div>
+
+          <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+            6가지 PT 맞춤 루틴
+          </span>
+        </div>
+
+        {/* Log Toast Notice */}
+        {loggedNotice && (
+          <div className="p-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-xs animate-bounce flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>{loggedNotice}</span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {metrics.recommendedExercises.map((ex) => (
+            <div
+              key={ex.id}
+              className="p-4 rounded-2xl border border-slate-200/80 hover:border-emerald-300 bg-slate-50/50 hover:bg-emerald-50/20 transition-all flex flex-col justify-between space-y-3 shadow-2xs group"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1">
+                    {ex.name}
+                  </span>
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">
+                    강도: {ex.intensity}
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-between bg-white p-2.5 rounded-xl border border-slate-200/60 mb-2.5">
+                  <span className="text-xs text-slate-500 font-medium">{ex.durationMinutes}분 수행 시</span>
+                  <span className="text-base font-black text-emerald-600 flex items-center gap-1">
+                    <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
+                    <span>-{ex.caloriesBurned} kcal 소모</span>
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-600 leading-relaxed mb-2">{ex.description}</p>
+                <div className="text-[11px] text-emerald-800 bg-emerald-50 p-2 rounded-lg font-medium border border-emerald-100">
+                  💡 <span className="font-bold">PT Tip:</span> {ex.trainerTip}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleLogExerciseClick(ex)}
+                className="w-full py-2 bg-slate-900 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs group-hover:shadow-md"
+              >
+                <PlusCircle className="w-3.5 h-3.5" />
+                <span>오늘 운동 일지에 소모칼로리 추가</span>
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </div>
