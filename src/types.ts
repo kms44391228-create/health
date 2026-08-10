@@ -12,11 +12,24 @@ export interface UserProfile {
   bodyFatPercent?: number;
   targetPaceKgPerWeek: number; // e.g. 0.5 kg/week
   customTargetCalories?: number;
+  userPhotoUrl?: string; // Base64 or image URL for personal photo
   macroRatio: {
     carbs: number;   // percentage e.g. 40
     protein: number; // percentage e.g. 30
     fat: number;     // percentage e.g. 30
   };
+}
+
+export interface WeightLossMilestone {
+  stageId: string;
+  stageName: string;
+  weightLossKg: number;
+  targetWeightKg: number;
+  estimatedBodyFat: number;
+  estimatedWaistDiffCm: number;
+  muscleDefinitionScore: number;
+  description: string;
+  simulatedImagePrompt: string;
 }
 
 export interface BodyMetricsCalculated {

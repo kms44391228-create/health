@@ -1,6 +1,6 @@
 import React from 'react';
 import { UserProfile, BodyMetricsCalculated, Gender, ActivityLevel } from '../types';
-import { Scale, Zap, Flame, Target, Info, Check, Sparkles } from 'lucide-react';
+import { Scale, Zap, Flame, Target, Info, Check, Sparkles, Camera, Upload, Trash2, User } from 'lucide-react';
 
 interface BodyConditionCardProps {
   profile: UserProfile;
@@ -128,6 +128,73 @@ export const BodyConditionCard: React.FC<BodyConditionCardProps> = ({ profile, o
             <h2 className="text-base font-bold text-slate-900">신체 프로필 & 다이어트 목표 설정</h2>
           </div>
           <span className="text-xs text-slate-500">변경 시 예상 다이어트 기간이 실시간 재계산됩니다</span>
+        </div>
+
+        {/* Personal Body Photo Upload Box */}
+        <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-slate-200 border-2 border-emerald-500/40 shrink-0 shadow-xs">
+              {profile.userPhotoUrl ? (
+                <img
+                  src={profile.userPhotoUrl}
+                  alt="Personal Photo"
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
+                  <User className="w-8 h-8" />
+                </div>
+              )}
+            </div>
+
+            <div>
+              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <span>개인 눈바디 프로필 사진</span>
+                {profile.userPhotoUrl && (
+                  <span className="text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full">
+                    등록 완료
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                AI 감량 시뮬레이터에서 -3kg~-10kg 감량 예상 바디를 생성할 때 활용됩니다.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <label className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
+              <Camera className="w-3.5 h-3.5" />
+              <span>사진 등록</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                      handleInputChange('userPhotoUrl', reader.result as string);
+                    };
+                    reader.readAsDataURL(file);
+                  }
+                }}
+              />
+            </label>
+
+            {profile.userPhotoUrl && (
+              <button
+                type="button"
+                onClick={() => handleInputChange('userPhotoUrl', undefined)}
+                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all border border-slate-200 cursor-pointer"
+                title="사진 삭제"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

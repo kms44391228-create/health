@@ -1,10 +1,10 @@
 import React from 'react';
 import { UserProfile, BodyMetricsCalculated } from '../types';
-import { Activity, Calendar, Scale, Utensils, TrendingDown, Bot, Sparkles, ShieldCheck } from 'lucide-react';
+import { Activity, Calendar, Scale, Utensils, TrendingDown, Bot, Sparkles, ShieldCheck, Camera } from 'lucide-react';
 
 interface HeaderProps {
-  activeTab: 'trajectory' | 'meals' | 'body' | 'history' | 'ai' | 'admin';
-  setActiveTab: (tab: 'trajectory' | 'meals' | 'body' | 'history' | 'ai' | 'admin') => void;
+  activeTab: 'trajectory' | 'meals' | 'body' | 'transform' | 'history' | 'ai' | 'admin';
+  setActiveTab: (tab: 'trajectory' | 'meals' | 'body' | 'transform' | 'history' | 'ai' | 'admin') => void;
   profile: UserProfile;
   metrics: BodyMetricsCalculated;
 }
@@ -137,6 +137,22 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, profile
           >
             <Scale className="w-4 h-4" />
             <span>신체 스펙 & 대사량</span>
+          </button>
+
+          <button
+            id="tab-transform"
+            onClick={() => setActiveTab('transform')}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'transform'
+                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md'
+                : 'text-emerald-700 bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200/80'
+            }`}
+          >
+            <Camera className="w-4 h-4 text-emerald-600" />
+            <span>AI 감량 예상 바디</span>
+            <span className="bg-yellow-400 text-slate-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">
+              NEW
+            </span>
           </button>
 
           <button

@@ -14,6 +14,7 @@ import { TrajectoryChartSection } from './components/TrajectoryChartSection';
 import { DailyMealTracker } from './components/DailyMealTracker';
 import { ProgressHistory } from './components/ProgressHistory';
 import { AiDietCoach } from './components/AiDietCoach';
+import { AiBodyTransformation } from './components/AiBodyTransformation';
 import { AdminDashboard } from './components/AdminDashboard';
 
 export default function App() {
@@ -23,7 +24,7 @@ export default function App() {
   // Load daily logs from localStorage via helper
   const [dailyLogs, setDailyLogs] = useState<DailyLog[]>(() => getStoredDailyLogs());
 
-  const [activeTab, setActiveTab] = useState<'trajectory' | 'meals' | 'body' | 'history' | 'ai' | 'admin'>('trajectory');
+  const [activeTab, setActiveTab] = useState<'trajectory' | 'meals' | 'body' | 'transform' | 'history' | 'ai' | 'admin'>('trajectory');
 
   // Persist profile to localStorage
   useEffect(() => {
@@ -126,6 +127,14 @@ export default function App() {
             profile={profile}
             onChangeProfile={setProfile}
             metrics={metrics}
+          />
+        )}
+
+        {activeTab === 'transform' && (
+          <AiBodyTransformation
+            profile={profile}
+            metrics={metrics}
+            onChangeProfile={setProfile}
           />
         )}
 
