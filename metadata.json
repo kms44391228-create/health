@@ -1,0 +1,6 @@
+{
+  "name": "다이어트 플래너 & 체중 추이 트래커",
+  "description": "현재 몸상태(BMI, BMR, TDEE)와 식단 계획에 따른 다이어트 예상 기간 및 weight loss trajectory를 직관적으로 분석하고 일별 식단을 관리하는 다이어트 트래커",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
